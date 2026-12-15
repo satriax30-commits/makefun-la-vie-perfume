@@ -42,9 +42,15 @@ const ENTRY =
 // The harness runs the program with /output mounted; MAKEFUN_OUTPUT_DIR
 // wins when set, then an explicit argv[2] path (local verification),
 // then the /output default. Never hardcode /output alone.
-const outDir =
-  process.env.MAKEFUN_OUTPUT_DIR ?? (process.argv[2] ? dirname(process.argv[2]) : "/output");
-const outPath = process.argv[2] ?? join(outDir, "entry.txt");
+// resolveOutPath keeps that precedence in one named place so the
+// fallback order stays obvious if a future harness adds another source.
+function resolveOutPath(): string {
+  if (process.argv[2]) return process.argv[2];
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  return join(outDir, "entry.txt");
+}
+
+const outPath = resolveOutPath();
 
 function gate(text: string): void {
   const chars = [...text].length;
